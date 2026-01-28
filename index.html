@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>달이팀 VS 용이팀 윷놀이</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin: 10px 0;
+        }
+        
+        .vs-section {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .team-badge {
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .team-badge.dali {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+        }
+        
+        .team-badge.yongi {
+            background: linear-gradient(135deg, #00ff88 0%, #00d4aa 100%);
+            color: #333;
+        }
+        
+        .vs-text {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-admin { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-staff { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        .btn-customer { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .btn-score { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; }
+        .back-btn { background: #757575; color: white; margin-top: 15px; }
+        
+        .hidden { display: none !important; }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        
+        .scoreboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .team-score {
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .team-score.dali { background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%); }
+        .team-score.yongi { background: linear-gradient(135deg, #00ff88 0%, #00d4aa 100%); }
+        
+        .team-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .team-points {
+            font-size: 42px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .team-info {
+            font-size: 14px;
+            color: #333;
+            margin-top: 5px;
+        }
+        
+        .goal-count {
+            font-size: 16px;
+            font-weight: bold;
+            color: #ff6b6b;
+            margin-top: 8px;
+        }
+        
+        /* 윷놀이판 */
+        .yut-board-wrapper {
+            width: 100%;
+            max-width: 450px;
+            margin: 20px auto;
+            padding: 15px;
+            background: #f5e6d3;
+            border: 4px solid #8b4513;
+            border-radius: 15px;
+        }
+        
+        .yut-board {
+            position: relative;
+            width: 100%;
+            padding-bottom: 100%;
+            background: #f5e6d3;
+        }
+        
+        .board-inner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        
+        .yut-line {
+            position: absolute;
+            background: #8b4513;
+            opacity: 0.4;
+        }
+        
+        .yut-dot {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: #8b4513;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+        }
+        
+        .yut-dot.start {
+            width: 24px;
+            height: 24px;
+            background: #cd853f;
+        }
+        
+        .yut-piece {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s;
+            z-index: 10;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        
+        .yut-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .btn-yut {
+            padding: 18px 10px;
+            font-size: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-goal {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #ffd700 0%, #ff6b6b 100%) !important;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .success-box {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .customer-info {
+            background: #f0f8ff;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+        
+        .customer-info p {
+            margin: 8px 0;
+            font-size: 15px;
+        }
+        
+        .checkbox-container {
+            margin: 15px 0;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        
+        .checkbox-container label {
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+        }
+        
+        .checkbox-container input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+        }
+        
+        .winner-banner {
+            background: linear-gradient(135deg, #ffd700 0%, #ff6b6b 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .qr-section {
+            text-align: center;
+            padding: 20px;
+            background: #f0f8ff;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+
+        .url-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            word-break: break-all;
+            font-size: 14px;
+            border: 2px dashed #2196f3;
+        }
+
+        .piece-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .piece-btn {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .piece-btn.selected {
+            border-color: #667eea;
+            background: #e3f2fd;
+            transform: scale(1.05);
+        }
+
+        .piece-btn.finished {
+            background: #e0e0e0;
+            opacity: 0.5;
+        }
+
+        .piece-status {
+            background: #fff3e0;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #ff9800;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 고객용 메인 (QR 접속 시) -->
+<div class="container" id="customerMenu">
+    <div class="header">
+        <div class="title">윷놀이 이벤트</div>
+        <div class="vs-section">
+            <div class="team-badge dali">달이팀</div>
+            <div class="vs-text">VS</div>
+            <div class="team-badge yongi">용이팀</div>
+        </div>
+    </div>
+    
+    <div class="menu-buttons">
+        <button class="btn-customer" onclick="showRegisterPage()">참여 등록하기</button>
+        <button class="btn-score" onclick="showScorePage()">실시간 점수 확인</button>
+        <button class="btn-staff" onclick="showStaffLogin()">직원 로그인</button>
+    </div>
+</div>
+
+<!-- 직원 로그인 -->
+<div class="container hidden" id="staffLogin">
+    <h2>직원 로그인</h2>
+    <input type="password" id="staffPassword" placeholder="직원 비밀번호 입력">
+    <button onclick="checkStaffPassword()">로그인</button>
+    <button class="back-btn" onclick="showCustomerMenu()">돌아가기</button>
+</div>
+
+<!-- 관리자 로그인 -->
+<div class="container hidden" id="adminLogin">
+    <h2>관리자 로그인</h2>
+    <input type="password" id="adminPassword" placeholder="관리자 비밀번호 입력">
+    <button onclick="checkAdmin()">로그인</button>
+    <button class="back-btn" onclick="showStaffMenu()">직원 메뉴로</button>
+</div>
+
+<!-- 직원 메뉴 -->
+<div class="container hidden" id="staffMenu">
+    <h2>직원 메뉴</h2>
+    <div class="menu-buttons">
+        <button class="btn-staff" onclick="showStaffPage()">점수입력</button>
+        <button class="btn-admin" onclick="showAdminLogin()">관리자 페이지</button>
+        <button class="back-btn" onclick="showCustomerMenu()">고객 메뉴로</button>
+    </div>
+</div>
+
+<!-- 관리자 패널 -->
+<div class="container hidden" id="adminPanel">
+    <h2>관리자 제어판</h2>
+    
+    <div class="qr-section">
+        <h3>고객 등록 링크</h3>
+        <div class="url-box" id="registerURL"></div>
+        <button onclick="copyURL()">링크 복사</button>
+        <p style="font-size:12px; color:#666; margin-top:10px;">
+            QR 생성: qr-code-generator.com
+        </p>
+    </div>
+    
+    <div class="scoreboard">
+        <div class="team-score dali">
+            <div class="team-name">달이팀</div>
+            <div class="team-points" id="adminDaliScore">0</div>
+            <div class="team-info">참여자: <span id="adminDaliCount">0</span>명</div>
+        </div>
+        <div class="team-score yongi">
+            <div class="team-name">용이팀</div>
+            <div class="team-points" id="adminYongiScore">0</div>
+            <div class="team-info">참여자: <span id="adminYongiCount">0</span>명</div>
+        </div>
+    </div>
+    
+    <button onclick="resetAll()" style="background:#e53935; color:white;">게임 초기화</button>
+    <button class="back-btn" onclick="showStaffMenu()">직원 메뉴로</button>
+</div>
+
+<!-- 고객 등록 -->
+<div class="container hidden" id="registerPage">
+    <h2>참여 등록</h2>
+    
+    <input type="text" id="regName" placeholder="이름 입력">
+    <input type="password" id="regPass" placeholder="비밀번호 (4자리)" maxlength="4">
+    <select id="regTeam">
+        <option value="">팀 선택</option>
+        <option value="dali">달이팀</option>
+        <option value="yongi">용이팀</option>
+    </select>
+    
+    <button onclick="registerUser()">등록하기</button>
+    <button class="back-btn" onclick="showCustomerMenu()">돌아가기</button>
+    
+    <div class="success-box hidden" id="regSuccess">
+        <h3>등록 완료!</h3>
+        <p>직원에게 이름을 알려주세요</p>
+    </div>
+</div>
+
+<!-- 직원 점수입력 -->
+<div class="container hidden" id="staffPage">
+    <h2>점수입력</h2>
+    
+    <input type="text" id="staffName" placeholder="고객 이름 입력">
+    <button onclick="loadUser()">정보 불러오기</button>
+    
+    <div class="customer-info hidden" id="userInfo">
+        <h3>고객 정보</h3>
+        <p><strong>이름:</strong> <span id="userName"></span></p>
+        <p><strong>팀:</strong> <span id="userTeam"></span></p>
+        <p><strong>점수:</strong> <span id="userScore">0</span>점</p>
+        <p><strong>참여:</strong> <span id="userCount">0</span>회</p>
+        
+        <div class="piece-status" id="pieceStatus"></div>
+        
+        <h3 style="margin-top:15px;">말 선택 (최대 4개)</h3>
+        <div class="piece-selector" id="pieceSelector"></div>
+        
+        <h3 style="margin-top:15px;">윷 결과 입력</h3>
+        <div class="yut-buttons">
+            <button class="btn-yut" onclick="addScore('do')">도<br>(1칸 / 1점)</button>
+            <button class="btn-yut" onclick="addScore('gae')">개<br>(2칸 / 2점)</button>
+            <button class="btn-yut" onclick="addScore('geol')">걸<br>(3칸 / 3점)</button>
+            <button class="btn-yut" onclick="addScore('yut')">윷<br>(4칸 / 4점)</button>
+            <button class="btn-yut" onclick="addScore('mo')">모<br>(5칸 / 5점)</button>
+            <button class="btn-yut btn-goal" onclick="addScore('goal')">골인! (20점)</button>
+        </div>
+        
+        <div class="checkbox-container">
+            <label>
+                <input type="checkbox" id="captureBox">
+                상대 말 잡음 (+10점)
+            </label>
+        </div>
+    </div>
+    
+    <button class="back-btn" onclick="showStaffMenu()">직원 메뉴로</button>
+</div>
+
+<!-- 실시간 점수 -->
+<div class="container hidden" id="scorePage">
+    <h2>실시간 점수</h2>
+    
+    <div class="scoreboard">
+        <div class="team-score dali">
+            <div class="team-name">달이팀</div>
+            <div class="team-points" id="scoreDali">0</div>
+            <div class="team-info">참여자: <span id="countDali">0</span>명</div>
+            <div class="goal-count">골인: <span id="goalDali">0</span>개</div>
+        </div>
+        <div class="team-score yongi">
+            <div class="team-name">용이팀</div>
+            <div class="team-points" id="scoreYongi">0</div>
+            <div class="team-info">참여자: <span id="countYongi">0</span>명</div>
+            <div class="goal-count">골인: <span id="goalYongi">0</span>개</div>
+        </div>
+    </div>
+    
+    <div class="winner-banner" id="winnerText">경기 진행중</div>
+    
+    <h3 style="margin-top:20px;">윷놀이판 현황</h3>
+    <div class="yut-board-wrapper">
+        <div class="yut-board">
+            <div class="board-inner" id="boardCanvas"></div>
+        </div>
+    </div>
+    
+    <button onclick="refreshAll()">새로고침</button>
+    <button class="back-btn" onclick="showCustomerMenu()">돌아가기</button>
+</div>
+
+<script>
+const ADMIN_PASS = 'admin1234';
+const STAFF_PASS = 'staff1234';
+const SCORES = { do: 1, gae: 2, geol: 3, yut: 4, mo: 5, goal: 20 };
+
+const POSITIONS = [
+    {x: 90, y: 90},  // 0: 출발 (오른쪽 아래)
+    {x: 70, y: 90},  // 1
+    {x: 50, y: 90},  // 2
+    {x: 30, y: 90},  // 3
+    {x: 10, y: 90},  // 4: 왼쪽 아래 모서리
+    {x: 10, y: 70},  // 5
+    {x: 10, y: 50},  // 6
+    {x: 10, y: 30},  // 7
+    {x: 10, y: 10},  // 8: 왼쪽 위 모서리
+    {x: 30, y: 10},  // 9
+    {x: 50, y: 10},  // 10
+    {x: 70, y: 10},  // 11
+    {x: 90, y: 10},  // 12: 오른쪽 위 모서리
+    {x: 90, y: 30},  // 13
+    {x: 90, y: 50},  // 14
+    {x: 90, y: 70},  // 15
+    {x: 30, y: 70},  // 16: 대각선1-1
+    {x: 50, y: 50},  // 17: 중앙
+    {x: 70, y: 30},  // 18: 대각선1-2
+    {x: 70, y: 70},  // 19: 대각선2-1
+    {x: 30, y: 30},  // 20: 대각선2-2
+];
+
+// 이미지 Base64 (캐릭터 이미지가 여기에 포함됩니다)
+const DALI_IMG = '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';
+const YONGI_IMG = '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';
+
+let selectedPiece = null;
+let currentUser = null;
+
+function initData() {
+    if (!localStorage.getItem('users')) {
+        localStorage.setItem('users', JSON.stringify([]));
+    }
+    if (!localStorage.getItem('teamScores')) {
+        localStorage.setItem('teamScores', JSON.stringify({dali: 0, yongi: 0}));
+    }
+    if (!localStorage.getItem('teamPieces')) {
+        localStorage.setItem('teamPieces', JSON.stringify({
+            dali: [{id: 1, pos: 0, finished: false}, {id: 2, pos: 0, finished: false}, {id: 3, pos: 0, finished: false}, {id: 4, pos: 0, finished: false}],
+            yongi: [{id: 1, pos: 0, finished: false}, {id: 2, pos: 0, finished: false}, {id: 3, pos: 0, finished: false}, {id: 4, pos: 0, finished: false}]
+        }));
+    }
+}
+
+function showCustomerMenu() {
+    document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
+    document.getElementById('customerMenu').classList.remove('hidden');
+}
+
+function showStaffLogin() {
+    document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
+    document.getElementById('staffLogin').classList.remove('hidden');
+}
+
+function checkStaffPassword() {
+    const pass = document.getElementById('staffPassword').value;
+    if (pass === STAFF_PASS) {
+        document.getElementById('staffLogin').classList.add('hidden');
+        document.getElementById('staffMenu').classList.remove('hidden');
+    } else {
+        alert('비밀번호가 틀렸습니다');
+    }
+    document.getElementById('staffPassword').value = '';
+}
+
+function showStaffMenu() {
+    document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
+    document.getElementById('staffMenu').classList.remove('hidden');
+}
+
+function showAdminLogin() {
+    document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
+    document.getElementById('adminLogin').classList.remove('hidden');
+}
+
+function checkAdmin() {
+    const pass = document.getElementById('adminPassword').value;
+    if (pass === ADMIN_PASS) {
+        document.getElementById('adminLogin').classList.add('hidden');
+        document.getElementById('adminPanel').classList.remove('hidden');
+        updateAdmin();
+        showRegisterURL();
+    } else {
+        alert('비밀번호가 틀렸습니다');
+    }
+    document.getElementById('adminPassword').value = '';
+}
+
+function showRegisterURL() {
+    const url = window.location.href.split('?')[0];
+    document.getElementById('registerURL').textContent = url;
+}
+
+function copyURL() {
+    const url = document.getElementById('registerURL').textContent;
+    navigator.clipboard.writeText(url).then(() => {
+        alert('링크가 복사되었습니다!');
+    });
+}
+
+function showRegisterPage() {
+    document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
+    document.getElementById('registerPage').classList.remove('hidden');
+}
+
+function registerUser() {
+    const name = document.getElementById('regName').value.trim();
+    const pass = document.getElementById('regPass').value;
+    const team = document.getElementById('regTeam').value;
+    
+    if (!name || !pass || !team) {
+        alert('모든 정보를 입력하세요');
+        return;
+    }
+    
+    const users = JSON.parse(localStorage.getItem('users'));
+    if (users.find(u => u.name === name)) {
+        alert('이미 등록된 이름입니다');
+        return;
+    }
+    
+    users.push({ name, pass, team, score: 0, count: 0 });
+    localStorage.setItem('users', JSON.stringify(users));
+    
+    document.getElementById('regSuccess').classList.remove('hidden');
+    document.getElementById('regName').value = '';
+    document.getElementById('regPass').value = '';
+    document.getElementById('regTeam').value = '';
+    
+    setTimeout(() => {
+        alert('등록 완료!');
+        showCustomerMenu();
+    }, 1500);
+}
+
+function showStaffPage() {
+    document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
+    document.getElementById('staffPage').classList.remove('hidden');
+}
+
+function loadUser() {
+    const name = document.getElementById('staffName').value.trim();
+    if (!name) {
+        alert('이름을 입력하세요');
+        return;
+    }
+    
+    const users = JSON.parse(localStorage.getItem('users'));
+    currentUser = users.find(u => u.name === name);
+    
+    if (!currentUser) {
+        alert('등록되지 않은 고객입니다');
+        return;
+    }
+    
+    document.getElementById('userName').textContent = currentUser.name;
+    document.getElementById('userTeam').textContent = currentUser.team === 'dali' ? '달이팀' : '용이팀';
+    document.getElementById('userScore').textContent = currentUser.score;
+    document.getElementById('userCount').textContent = currentUser.count;
+    document.getElementById('userInfo').classList.remove('hidden');
+    
+    showPieceSelector();
+    updatePieceStatus();
+}
+
+function showPieceSelector() {
+    const selector = document.getElementById('pieceSelector');
+    selector.innerHTML = '';
+    
+    const pieces = JSON.parse(localStorage.getItem('teamPieces'));
+    const teamPieces = pieces[currentUser.team];
+    
+    teamPieces.forEach((piece, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'piece-btn';
+        if (piece.finished) {
+            btn.className += ' finished';
+            btn.disabled = true;
+        }
+        if (selectedPiece === idx) {
+            btn.className += ' selected';
+        }
+        btn.textContent = `말${piece.id}\n위치:${piece.pos}`;
+        btn.onclick = () => selectPiece(idx);
+        selector.appendChild(btn);
+    });
+}
+
+function selectPiece(idx) {
+    selectedPiece = idx;
+    showPieceSelector();
+}
+
+function updatePieceStatus() {
+    const pieces = JSON.parse(localStorage.getItem('teamPieces'));
+    const teamPieces = pieces[currentUser.team];
+    
+    const active = teamPieces.filter(p => !p.finished && p.pos > 0).length;
+    const finished = teamPieces.filter(p => p.finished).length;
+    const ready = teamPieces.filter(p => p.pos === 0 && !p.finished).length;
+    
+    document.getElementById('pieceStatus').innerHTML = 
+        `<strong>말 현황:</strong> 대기 ${ready}개 / 진행중 ${active}개 / 완주 ${finished}개`;
+}
+
+function addScore(type) {
+    if (!currentUser) {
+        alert('먼저 고객 정보를 불러오세요');
+        return;
+    }
+    
+    if (selectedPiece === null) {
+        alert('말을 선택하세요');
+        return;
+    }
+    
+    const pieces = JSON.parse(localStorage.getItem('teamPieces'));
+    const piece = pieces[currentUser.team][selectedPiece];
+    
+    if (piece.finished) {
+        alert('이미 골인한 말입니다');
+        return;
+    }
+    
+    const base = SCORES[type];
+    const capture = document.getElementById('captureBox').checked ? 10 : 0;
+    const total = base + capture;
+    
+    const users = JSON.parse(localStorage.getItem('users'));
+    const idx = users.findIndex(u => u.name === currentUser.name);
+    users[idx].score += total;
+    users[idx].count += 1;
+    localStorage.setItem('users', JSON.stringify(users));
+    
+    const teamScores = JSON.parse(localStorage.getItem('teamScores'));
+    teamScores[currentUser.team] += total;
+    localStorage.setItem('teamScores', JSON.stringify(teamScores));
+    
+    if (type === 'goal') {
+        piece.finished = true;
+        piece.pos = POSITIONS.length - 1;
+    } else {
+        piece.pos = Math.min(piece.pos + SCORES[type], POSITIONS.length - 1);
+        if (piece.pos >= POSITIONS.length - 1) {
+            piece.finished = true;
+        }
+    }
+    
+    localStorage.setItem('teamPieces', JSON.stringify(pieces));
+    
+    let msg = `${currentUser.name}님\n말${piece.id} 이동\n${type.toUpperCase()} +${base}점`;
+    if (capture > 0) msg += `\n말잡음 +${capture}점`;
+    if (type === 'goal') msg += '\n🎯 골인!';
+    msg += `\n총 +${total}점`;
+    alert(msg);
+    
+    document.getElementById('captureBox').checked = false;
+    selectedPiece = null;
+    loadUser();
+}
+
+function showScorePage() {
+    document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
+    document.getElementById('scorePage').classList.remove('hidden');
+    refreshAll();
+}
+
+function refreshAll() {
+    const users = JSON.parse(localStorage.getItem('users'));
+    const teamScores = JSON.parse(localStorage.getItem('teamScores'));
+    
+    const daliCnt = users.filter(u => u.team === 'dali').length;
+    const yongiCnt = users.filter(u => u.team === 'yongi').length;
+    
+    document.getElementById('scoreDali').textContent = teamScores.dali;
+    document.getElementById('scoreYongi').textContent = teamScores.yongi;
+    document.getElementById('countDali').textContent = daliCnt;
+    document.getElementById('countYongi').textContent = yongiCnt;
+    
+    const pieces = JSON.parse(localStorage.getItem('teamPieces'));
+    const daliGoals = pieces.dali.filter(p => p.finished).length;
+    const yongiGoals = pieces.yongi.filter(p => p.finished).length;
+    document.getElementById('goalDali').textContent = daliGoals;
+    document.getElementById('goalYongi').textContent = yongiGoals;
+    
+    if (teamScores.dali > teamScores.yongi) {
+        document.getElementById('winnerText').textContent = '달이팀 우세!';
+    } else if (teamScores.yongi > teamScores.dali) {
+        document.getElementById('winnerText').textContent = '용이팀 우세!';
+    } else {
+        document.getElementById('winnerText').textContent = '무승부';
+    }
+    
+    drawBoard();
+}
+
+function drawBoard() {
+    const canvas = document.getElementById('boardCanvas');
+    canvas.innerHTML = '';
+    
+    
+    // 외곽선 (실선)
+    const line1 = document.createElement('div');
+    line1.className = 'yut-line';
+    line1.style.cssText = 'left:10%; top:90%; width:80%; height:2px;';
+    canvas.appendChild(line1);
+    
+    const line2 = document.createElement('div');
+    line2.className = 'yut-line';
+    line2.style.cssText = 'left:10%; top:10%; width:80%; height:2px;';
+    canvas.appendChild(line2);
+    
+    const line3 = document.createElement('div');
+    line3.className = 'yut-line';
+    line3.style.cssText = 'left:10%; top:10%; width:2px; height:80%;';
+    canvas.appendChild(line3);
+    
+    const line4 = document.createElement('div');
+    line4.className = 'yut-line';
+    line4.style.cssText = 'left:90%; top:10%; width:2px; height:80%;';
+    canvas.appendChild(line4);
+    
+    // 대각선 1: 왼쪽 아래 → 오른쪽 위 (점선)
+    const diag1 = document.createElement('div');
+    diag1.className = 'yut-line';
+    diag1.style.cssText = 'left:10%; top:90%; width:113%; height:2px; transform-origin:0 0; transform:rotate(-45deg); background: repeating-linear-gradient(to right, #8b4513 0px, #8b4513 8px, transparent 8px, transparent 16px);';
+    canvas.appendChild(diag1);
+    
+    // 대각선 2: 오른쪽 아래 → 왼쪽 위 (점선)
+    const diag2 = document.createElement('div');
+    diag2.className = 'yut-line';
+    diag2.style.cssText = 'left:90%; top:90%; width:113%; height:2px; transform-origin:0 0; transform:rotate(-135deg); background: repeating-linear-gradient(to right, #8b4513 0px, #8b4513 8px, transparent 8px, transparent 16px);';
+    canvas.appendChild(diag2);
+    
+    POSITIONS.forEach((pos, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'yut-dot';
+        if (i === 0) dot.classList.add('start');
+        dot.style.left = pos.x + '%';
+        dot.style.top = pos.y + '%';
+        canvas.appendChild(dot);
+    });
+    
+    const pieces = JSON.parse(localStorage.getItem('teamPieces'));
+    
+    pieces.dali.forEach((piece, idx) => {
+        if (piece.pos === 0 && !piece.finished) return;
+        const p = POSITIONS[piece.pos];
+        const el = document.createElement('div');
+        el.className = 'yut-piece dali';
+        if (DALI_IMG !== 'BASE64_DALI_IMAGE_HERE') {
+            el.style.backgroundImage = `url('data:image/png;base64,${DALI_IMG}')`;
+        } else {
+            el.textContent = `달${piece.id}`;
+            el.style.background = '#ffd700';
+            el.style.borderRadius = '50%';
+            el.style.fontSize = '14px';
+            el.style.fontWeight = 'bold';
+            el.style.color = '#333';
+        }
+        el.style.left = (p.x - (idx * 2)) + '%';
+        el.style.top = (p.y - (idx * 2)) + '%';
+        if (piece.finished) el.style.opacity = '0.6';
+        canvas.appendChild(el);
+    });
+    
+    pieces.yongi.forEach((piece, idx) => {
+        if (piece.pos === 0 && !piece.finished) return;
+        const p = POSITIONS[piece.pos];
+        const el = document.createElement('div');
+        el.className = 'yut-piece yongi';
+        if (YONGI_IMG !== 'BASE64_YONGI_IMAGE_HERE') {
+            el.style.backgroundImage = `url('data:image/png;base64,${YONGI_IMG}')`;
+        } else {
+            el.textContent = `용${piece.id}`;
+            el.style.background = '#00ff88';
+            el.style.borderRadius = '50%';
+            el.style.fontSize = '14px';
+            el.style.fontWeight = 'bold';
+            el.style.color = '#333';
+        }
+        el.style.left = (p.x + (idx * 2)) + '%';
+        el.style.top = (p.y + (idx * 2)) + '%';
+        if (piece.finished) el.style.opacity = '0.6';
+        canvas.appendChild(el);
+    });
+}
+
+function updateAdmin() {
+    const users = JSON.parse(localStorage.getItem('users'));
+    const teamScores = JSON.parse(localStorage.getItem('teamScores'));
+    
+    const daliCnt = users.filter(u => u.team === 'dali').length;
+    const yongiCnt = users.filter(u => u.team === 'yongi').length;
+    
+    document.getElementById('adminDaliScore').textContent = teamScores.dali;
+    document.getElementById('adminYongiScore').textContent = teamScores.yongi;
+    document.getElementById('adminDaliCount').textContent = daliCnt;
+    document.getElementById('adminYongiCount').textContent = yongiCnt;
+}
+
+function resetAll() {
+    if (confirm('모든 데이터를 초기화하시겠습니까?')) {
+        localStorage.setItem('users', JSON.stringify([]));
+        localStorage.setItem('teamScores', JSON.stringify({dali: 0, yongi: 0}));
+        localStorage.setItem('teamPieces', JSON.stringify({
+            dali: [{id: 1, pos: 0, finished: false}, {id: 2, pos: 0, finished: false}, {id: 3, pos: 0, finished: false}, {id: 4, pos: 0, finished: false}],
+            yongi: [{id: 1, pos: 0, finished: false}, {id: 2, pos: 0, finished: false}, {id: 3, pos: 0, finished: false}, {id: 4, pos: 0, finished: false}]
+        }));
+        alert('초기화 완료');
+        updateAdmin();
+    }
+}
+
+window.onload = function() {
+    initData();
+    showCustomerMenu();
+};
+
+setInterval(() => {
+    if (!document.getElementById('scorePage').classList.contains('hidden')) {
+        refreshAll();
+    }
+    if (!document.getElementById('adminPanel').classList.contains('hidden')) {
+        updateAdmin();
+    }
+}, 3000);
+</script>
+</body>
+</html>
